@@ -1,0 +1,8 @@
+# Solo la carpeta sitio/ entra en la imagen de producción
+.git
+.gitignore
+.gitattributes
+recursos
+herramientas
+README.md
+*.md

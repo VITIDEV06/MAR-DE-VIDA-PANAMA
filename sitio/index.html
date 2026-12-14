@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mar de Vida Panamá — Descubre la vida bajo el mar</title>
+  <meta name="description" content="Explora en 3D la fauna marina de Panamá: gira los animales, mira sus órganos, escúchalos y velos moverse.">
+  <meta name="theme-color" content="#041428">
+  <link rel="icon" type="image/png" href="img/marca/favicon.png">
+  <link rel="apple-touch-icon" href="img/marca/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Three.js incluido en la carpeta vendor: el visor funciona sin internet -->
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+
+  <!-- ===================== ENCABEZADO ===================== -->
+  <header class="cabecera">
+    <div class="cabecera-interior contenedor">
+      <a class="marca" href="#/" aria-label="Mar de Vida Panamá, inicio">
+        <img src="img/marca/logo-emblema.png" alt="" width="44" height="44">
+        <span class="marca-texto"><span>Mar de <b>Vida</b></span><small>Panamá</small></span>
+      </a>
+
+      <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="menu-barras" aria-hidden="true"></span>
+        <span class="oculto">Menú</span>
+      </button>
+
+      <nav class="menu" id="menu" aria-label="Principal">
+        <a href="#/">Inicio</a>
+        <a href="#especies">Especies</a>
+        <a href="#experiencia">Cómo funciona</a>
+        <a href="#conservacion">Conservación</a>
+        <a href="#videojuego">Videojuego</a>
+        <a href="#acerca">Acerca de</a>
+      </nav>
+
+      <a class="boton boton-primario boton-chico cabecera-cta" href="#especies">Explorar <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <main id="principal">
+    <!-- ===================== VISTA: INICIO ===================== -->
+    <div class="vista" id="vista-inicio" data-vista="inicio">
+
+      <section class="portada" aria-labelledby="portada-titulo">
+        <div class="agua" aria-hidden="true">
+          <span class="rayo r1"></span><span class="rayo r2"></span><span class="rayo r3"></span><span class="rayo r4"></span>
+          <span class="burbujas"></span>
+        </div>
+        <div class="portada-interior contenedor">
+          <div class="portada-texto">
+            <p class="antetitulo">Fauna marina de Panamá</p>
+            <h1 id="portada-titulo">Descubre la vida <span class="acento">bajo el mar</span></h1>
+            <p class="entrada">
+              Elige un animal y tenlo frente a ti en 3D: gíralo, acércate, mira cómo es por dentro,
+              escucha su sonido y míralo moverse.
+            </p>
+            <div class="portada-acciones">
+              <a class="boton boton-primario" href="#especies">Explorar especies <span aria-hidden="true">→</span></a>
+              <a class="boton boton-fantasma" href="#experiencia">Cómo funciona</a>
+            </div>
+          </div>
+          <div class="portada-escena">
+            <div class="portada-visor" id="portada-visor" aria-hidden="true">
+              <div class="halo"></div>
+            </div>
+            <!-- ficha del animal que se está mostrando: cambia sola cada pocos segundos -->
+            <div class="portada-ficha" id="portada-ficha" aria-live="polite">
+              <a class="portada-especie" id="portada-especie" href="#especies">
+                <span class="portada-nombre"></span>
+                <span class="portada-cientifico"></span>
+                <span class="portada-ir">Verlo en 3D <span aria-hidden="true">→</span></span>
+              </a>
+              <div class="portada-puntos" id="portada-puntos" role="tablist" aria-label="Animales de la portada"></div>
+            </div>
+          </div>
+        </div>
+        <a class="indicador-scroll" href="#especies" aria-label="Bajar a las especies"><span></span></a>
+      </section>
+
+      <section class="seccion especies" id="especies" aria-labelledby="especies-titulo">
+        <div class="contenedor">
+          <header class="seccion-cabeza">
+            <p class="antetitulo"><span class="ola" aria-hidden="true"></span>Explora la fauna marina</p>
+            <h2 id="especies-titulo">Conoce nuestras <span class="acento">especies</span></h2>
+            <p>Toca la imagen de un animal para abrirlo en 3D.</p>
+          </header>
+          <ul class="galeria" id="galeria"><!-- generado por app.js --></ul>
+        </div>
+      </section>
+
+      <section class="seccion experiencia" id="experiencia" aria-labelledby="experiencia-titulo">
+        <div class="contenedor">
+          <header class="seccion-cabeza">
+            <p class="antetitulo">La experiencia</p>
+            <h2 id="experiencia-titulo">Tres formas de <span class="acento">conocer</span> a cada animal</h2>
+          </header>
+          <ol class="rasgos">
+            <li>
+              <span class="rasgo-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+              </span>
+              <h3>Modelo 3D</h3>
+              <p>Arrastra para girarlo, usa la rueda o pellizca para acercarte y míralo desde cualquier ángulo.</p>
+            </li>
+            <li>
+              <span class="rasgo-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>
+              </span>
+              <h3>Anatomía</h3>
+              <p>Abre el caparazón y descubre los órganos: toca cada uno para saber qué hace, o sepáralos todos.</p>
+            </li>
+            <li>
+              <span class="rasgo-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+              </span>
+              <h3>Sonido y movimiento</h3>
+              <p>Con un botón escuchas al animal y con otro lo ves moverse con su animación propia.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="seccion conservacion" id="conservacion" aria-labelledby="conservacion-titulo">
+        <div class="contenedor conservacion-rejilla">
+          <div>
+            <p class="antetitulo">Importancia de la fauna marina</p>
+            <h2 id="conservacion-titulo">Un océano que <span class="acento">nos une</span></h2>
+            <p>
+              Panamá tiene costa en dos océanos. Sus manglares, arrecifes y playas son criadero de peces,
+              protegen la costa del oleaje y sostienen la pesca de muchas comunidades. Cuidarlos es cuidar
+              a las especies que viven en ellos.
+            </p>
+          </div>
+          <ul class="consejos">
+            <li><strong>Guarda distancia.</strong> Observa sin perseguir ni rodear a los animales.</li>
+            <li><strong>No toques ni alimentes.</strong> Cambia su comportamiento y puede enfermarlos.</li>
+            <li><strong>Cuida manglares y arrecifes.</strong> No pises corales ni saques animales de su sitio.</li>
+            <li><strong>Llévate tu basura.</strong> El plástico atrapa y asfixia a la fauna marina.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================== VIDEOJUEGO (prototipo en desarrollo) ===================== -->
+      <section class="seccion videojuego" id="videojuego" aria-labelledby="videojuego-titulo">
+        <div class="contenedor">
+          <div class="videojuego-encabezado">
+            <p class="antetitulo">Videojuego · En desarrollo</p>
+            <h2 id="videojuego-titulo">Inmersión: <span class="acento">bucea por Panamá</span></h2>
+            <p>
+              Ponte el traje de buzo y recorre los mares de Panamá buscando a sus animales. Cada especie que
+              encuentres se desbloquea en tu bitácora y la puedes abrir en 3D. Esto es un primer prototipo:
+              la versión completa viene en camino.
+            </p>
+          </div>
+
+          <div class="juego">
+            <div class="juego-pantalla" id="juego-pantalla">
+              <canvas id="juego-lienzo" aria-label="Prototipo del videojuego de buceo"></canvas>
+              <div class="juego-hud" aria-live="polite">
+                <span>Bitácora <b id="juego-cuenta">0 / 5</b></span>
+                <span>Oxígeno <i class="juego-oxigeno"><i id="juego-oxigeno"></i></i></span>
+              </div>
+              <p class="juego-aviso" id="juego-aviso" hidden></p>
+              <div class="juego-portada" id="juego-portada">
+                <p class="juego-etiqueta">Prototipo jugable</p>
+                <p class="juego-titulo">Inmersión</p>
+                <p class="juego-ayuda">Mueve al buzo con el ratón, el dedo o las flechas.<br>Encuentra a los 5 animales antes de quedarte sin oxígeno.</p>
+                <button class="boton boton-primario" type="button" id="juego-empezar">Empezar a bucear <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+
+            <aside class="juego-plan">
+              <h3>Lo que viene</h3>
+              <ul>
+                <li><b>Mundo 3D</b> con los mismos modelos de la plataforma</li>
+                <li><b>Zonas de Panamá</b>: Bocas del Toro, Coiba, Las Perlas</li>
+                <li><b>Bitácora</b> con datos y sonido de cada especie</li>
+                <li><b>Misiones</b> de conservación: limpiar redes y plástico</li>
+                <li><b>Retos</b> de preguntas sobre la fauna marina</li>
+              </ul>
+              <p class="juego-continuara">Continuará…</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion acerca" id="acerca" aria-labelledby="acerca-titulo">
+        <div class="contenedor acerca-rejilla">
+          <img class="acerca-logo" src="img/marca/logo-completo.webp" alt="Logo de Mar de Vida Panamá" width="640" height="640" loading="lazy">
+          <div>
+            <p class="antetitulo">Acerca de</p>
+            <h2 id="acerca-titulo">Mar de Vida Panamá</h2>
+            <p>
+              Un proyecto educativo que usa modelos 3D hechos en Blender y tecnología web para acercar
+              la fauna marina panameña a estudiantes y visitantes.
+            </p>
+            <dl class="creditos">
+              <div><dt>Equipo</dt><dd>
+                <ul class="equipo">
+                  <li>Víctor Montes</li>
+                  <li>Rommel Rodríguez</li>
+                  <li>Michael Hunt</li>
+                  <li>Joseph Pineda</li>
+                  <li>Kankive González</li>
+                </ul>
+              </dd></div>
+              <div><dt>Institución</dt><dd>Universidad Tecnológica de Panamá</dd></div>
+              <div><dt>Asignatura</dt><dd>Animación Digital · Segundo semestre</dd></div>
+              <div><dt>Modelos 3D</dt><dd id="creditos-modelos"><!-- generado por app.js --></dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== VISTA: EXPLORADOR 3D ===================== -->
+    <div class="vista" id="vista-explorador" data-vista="explorador" hidden>
+      <div class="explorador contenedor">
+        <nav class="migas" aria-label="Ruta">
+          <a href="#especies"><span aria-hidden="true">←</span> Especies</a>
+          <span aria-hidden="true">/</span>
+          <span id="migas-nombre" aria-current="page"></span>
+        </nav>
+
+        <div class="explorador-rejilla">
+          <section class="escenario" id="escenario" aria-label="Visor 3D">
+            <div class="escenario-fondo" aria-hidden="true"></div>
+            <div class="visor" id="visor">
+              <div class="visor-estado" id="visor-estado" role="status" aria-live="polite"></div>
+              <div class="etiqueta-flotante" id="etiqueta-flotante" hidden></div>
+            </div>
+
+            <div class="escenario-arriba">
+              <div class="modos" role="tablist" aria-label="Modo de vista">
+                <button type="button" role="tab" class="modo" id="modo-normal" aria-selected="true" data-modo="normal">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+                  Modelo 3D
+                </button>
+                <button type="button" role="tab" class="modo" id="modo-organos" aria-selected="false" data-modo="organos">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>
+                  Anatomía
+                </button>
+              </div>
+              <div class="escenario-utiles">
+                <button type="button" class="boton-icono" id="btn-giro" aria-pressed="true" title="Giro automático">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v5h-5"/></svg>
+                  <span class="oculto">Giro automático</span>
+                </button>
+                <button type="button" class="boton-icono" id="btn-restablecer" title="Restablecer vista">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                  <span class="oculto">Restablecer vista</span>
+                </button>
+                <button type="button" class="boton-icono" id="btn-pantalla" title="Pantalla completa">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                  <span class="oculto">Pantalla completa</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="escenario-abajo">
+              <button type="button" class="boton-accion" id="btn-sonido" aria-pressed="false">
+                <span class="accion-icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="onda o1" d="M16 9a4 4 0 010 6"/><path class="onda o2" d="M18.5 6.5a7.5 7.5 0 010 11"/></svg>
+                </span>
+                <span class="accion-texto"><b>Sonido</b><small id="sonido-estado">Escuchar</small></span>
+              </button>
+              <button type="button" class="boton-accion" id="btn-animacion" aria-pressed="false">
+                <span class="accion-icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path class="icono-play" d="M8 5l11 7-11 7z"/><path class="icono-pausa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                </span>
+                <span class="accion-texto"><b>Animación</b><small id="animacion-estado">Mover</small></span>
+              </button>
+              <p class="pista" id="pista">Arrastra para girar · Rueda o pellizco para acercar</p>
+            </div>
+          </section>
+
+          <aside class="panel" id="panel" aria-live="polite"><!-- generado por app.js --></aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie-interior">
+      <a class="marca" href="#/">
+        <img src="img/marca/logo-emblema.png" alt="" width="40" height="40">
+        <span class="marca-texto"><span>Mar de <b>Vida</b></span><small>Panamá</small></span>
+      </a>
+      <p class="pie-lema">Descubre la vida <span class="acento">bajo el mar</span></p>
+      <p class="pie-nota">© <span id="anio"></span> Mar de Vida Panamá · Proyecto educativo de la Universidad Tecnológica de Panamá</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manatí antillano · Anatomía interactiva</title>
+<style>
+  :root{
+    --bg1:#0b3a4a; --bg2:#06202b; --ink:#eaf6f6; --muted:#9fc3c7; --accent:#ffcf6b;
+    --panel:rgba(6,30,40,.72); --line:rgba(160,220,225,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(120% 90% at 50% 0%, #1a6474 0%, var(--bg1) 38%, var(--bg2) 100%)}
+  #escena{position:fixed;inset:0}
+  header{position:fixed;top:18px;left:24px;pointer-events:none}
+  header h1{margin:0;font-size:28px;letter-spacing:.5px;font-weight:650}
+  header p{margin:2px 0 0;color:var(--muted);font-style:italic}
+  .panel{position:fixed;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  #controles{left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:10px 14px}
+  button{font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;
+    padding:9px 14px;cursor:pointer;transition:background .2s,transform .1s}
+  button:hover{background:rgba(255,255,255,.16)} button:active{transform:scale(.97)}
+  button.primario{background:var(--accent);color:#1b2a2e;border-color:transparent;font-weight:600}
+  button.primario:hover{background:#ffd98a}
+  label.slider{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+  input[type=range]{accent-color:var(--accent);width:130px}
+  #organos{right:20px;top:20px;width:250px;padding:14px;max-height:calc(100% - 120px);overflow:auto}
+  #organos h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:0 0 8px}
+  #organos ul{list-style:none;margin:0;padding:0}
+  #organos li{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+  #organos li:hover,#organos li.activo{background:rgba(255,255,255,.1)}
+  #organos li i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+  #ficha{left:24px;bottom:96px;width:340px;padding:16px 18px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+  #ficha.visible{opacity:1;transform:none;pointer-events:auto}
+  #ficha h3{margin:0 0 6px;color:var(--accent)} #ficha p{margin:0;line-height:1.45;color:#d6ecec;font-size:14px}
+  #etiqueta{position:fixed;padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.65);font-size:13px;pointer-events:none;
+    transform:translate(12px,-50%);display:none;white-space:nowrap}
+  #cargando{position:fixed;inset:0;display:grid;place-items:center;font-size:15px;color:var(--muted)}
+  @media (max-width:760px){#organos{display:none}#ficha{width:auto;right:16px}#controles{flex-wrap:wrap;width:92%;justify-content:center}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="escena"></div>
+<div id="cargando">Cargando manatí… <span id="pct"></span></div>
+<header><h1>Manatí antillano</h1><p>Trichechus manatus · anatomía interactiva</p></header>
+
+<aside id="organos" class="panel">
+  <h2>Órganos</h2>
+  <ul id="lista"></ul>
+</aside>
+
+<div id="ficha" class="panel"><h3 id="ficha-titulo"></h3><p id="ficha-texto"></p></div>
+<div id="etiqueta"></div>
+
+<div id="controles" class="panel">
+  <button id="btn-nadar">❚❚ Pausar nado</button>
+  <button id="btn-abrir" class="primario">Abrir el cuerpo</button>
+  <label class="slider">Apertura <input id="apertura" type="range" min="0" max="100" value="0"></label>
+  <label class="slider">Piel <input id="opacidad" type="range" min="15" max="100" value="100"></label>
+  <button id="btn-vista">Vista inicial</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Ruta del modelo (ajústala al integrarlo en tu página)
+const MODELO = new URLSearchParams(location.search).get('modelo') || '../../../../sitio/modelos/manati/manati.glb';
+
+// Información educativa: clave = nombre del objeto o material en el GLB
+const INFO = {
+  Cerebro:            ['Cerebro', 'Pequeño y liso (lisencefálico) en relación con el tamaño del cuerpo. Procesa la enorme sensibilidad táctil de las vibrisas del hocico.', '#dba9a0'],
+  Traquea:            ['Tráquea y bronquios', 'Conducto corto reforzado por anillos de cartílago que lleva el aire desde las fosas nasales hasta los pulmones.', '#e5c9b6'],
+  Pulmon_izquierdo:   ['Pulmón izquierdo', 'Muy largo y aplanado: recorre casi todo el dorso. Funciona como un chaleco de flotación; regulando el aire el manatí sube o baja.', '#e07b84'],
+  Pulmon_derecho:     ['Pulmón derecho', 'Igual de alargado que el izquierdo. El manatí sale a respirar cada 3-5 minutos y en reposo aguanta hasta 20 minutos.', '#e07b84'],
+  Corazon:            ['Corazón', 'Grande y de cuatro cámaras, con la aorta (rojo) y el tronco pulmonar (azul). Late despacio, acorde a su metabolismo lento.', '#9c1c24'],
+  Higado:             ['Hígado', 'Órgano lobulado que procesa los nutrientes absorbidos y almacena energía.', '#7a2018'],
+  Estomago:           ['Estómago', 'Estómago simple con una glándula cardíaca accesoria que segrega jugos para digerir plantas acuáticas duras.', '#e3a693'],
+  Intestino_delgado:  ['Intestino delgado', 'Parte de un intestino que en total supera los 40 m de largo. Absorbe los nutrientes de las plantas.', '#f0b2a4'],
+  Intestino_grueso:   ['Intestino grueso', 'Con saculaciones (haustras) donde las bacterias fermentan la celulosa de las plantas, como en los caballos.', '#c98f74'],
+  Rinon_izquierdo:    ['Riñón izquierdo', 'Riñón lobulado que filtra la sangre y regula la sal y el agua: el manatí vive en agua dulce y salada.', '#a3433a'],
+  Rinon_derecho:      ['Riñón derecho', 'Riñón lobulado que filtra la sangre y regula el equilibrio de sal y agua.', '#a3433a'],
+  Columna_vertebral:  ['Columna vertebral', 'Solo 6 vértebras cervicales (casi todos los mamíferos tienen 7). Huesos densos y pesados (paquiostosis) que actúan como lastre.', '#eee2c4'],
+  Costillas:          ['Costillas', 'Costillas gruesas y macizas (paquiostóticas): su peso ayuda al manatí a mantenerse sumergido sin esfuerzo.', '#eee2c4'],
+  Piel:               ['Piel', 'Gruesa y rugosa (hasta 5 cm), a menudo cubierta de algas. Tiene pelos dispersos que detectan las corrientes del agua.', '#5b5d55'],
+  Corte_musculo:      ['Pared corporal', 'Corte sagital: capa de músculo y grasa que envuelve la cavidad del cuerpo.', '#8a2a22'],
+  Cavidad_corporal:   ['Cavidad corporal', 'Espacio interno donde se alojan los órganos. En el manatí el diafragma es horizontal y separa los pulmones (arriba) de las vísceras.', '#a3453a'],
+  Ojo:                ['Ojo', 'Ojos pequeños con una membrana nictitante que los protege bajo el agua.', '#222'],
+  Unas:               ['Uñas', 'El manatí antillano conserva 3-4 uñas vestigiales en cada aleta pectoral.', '#bfb39a'],
+  Arterias:           ['Aorta', 'Arteria principal que reparte la sangre oxigenada desde el corazón.', '#b5232a'],
+  Venas:              ['Tronco pulmonar', 'Lleva la sangre sin oxígeno del corazón a los pulmones.', '#2b3f9c'],
+};
+const ORGANOS_LISTA = ['Cerebro','Traquea','Pulmon_izquierdo','Pulmon_derecho','Corazon','Higado','Estomago',
+  'Intestino_delgado','Intestino_grueso','Rinon_izquierdo','Rinon_derecho','Columna_vertebral','Costillas','Piel'];
+
+// ---------- Escena ----------
+const cont = document.getElementById('escena');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+cont.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0b3a4a, 9, 22);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.05, 100);
+const VISTA = { pos: new THREE.Vector3(3.3, 1.3, 5.3), target: new THREE.Vector3(0.05, -0.1, 0) };
+const VISTA_ABIERTA = { pos: new THREE.Vector3(2.0, 4.0, 3.9), target: new THREE.Vector3(0.0, -0.2, 0) };
+camera.position.copy(VISTA.pos);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(VISTA.target);
+controls.enableDamping = true; controls.minDistance = 1.2; controls.maxDistance = 12;
+
+scene.add(new THREE.HemisphereLight(0xcfeff5, 0x23404a, 1.1));
+const sol = new THREE.DirectionalLight(0xfff3e0, 2.4);
+sol.position.set(3, 6, 4); sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 20 });
+scene.add(sol);
+const contra = new THREE.DirectionalLight(0x9fd8ff, 1.4); contra.position.set(-4, 2, -5); scene.add(contra);
+
+// Suelo de arena con sombra suave
+const suelo = new THREE.Mesh(new THREE.CircleGeometry(14, 64),
+  new THREE.MeshStandardMaterial({ color: 0x2b5a5e, roughness: 1 }));
+suelo.rotation.x = -Math.PI / 2; suelo.position.y = -1.15; suelo.receiveShadow = true; scene.add(suelo);
+
+// Partículas en suspensión (ambiente submarino)
+const N = 600, pg = new THREE.BufferGeometry(), pp = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) { pp[i*3] = (Math.random()-.5)*14; pp[i*3+1] = Math.random()*7-1; pp[i*3+2] = (Math.random()-.5)*14; }
+pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+const particulas = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xbfeaf0, size: 0.025, transparent: true, opacity: 0.55, depthWrite: false }));
+scene.add(particulas);
+
+// ---------- Modelo ----------
+let mixer, accionNado, manati;
+const morphMeshes = [], seleccionables = [], pielMats = [];
+let apertura = 0, aperturaObjetivo = 0;
+
+const clave = (obj) => {
+  // organos: nombre del nodo; piel: nombre del material de cada primitiva
+  let o = obj;
+  while (o) { if (INFO[o.name]) return o.name; if (o.userData && INFO[o.userData.clave]) return o.userData.clave; o = o.parent; }
+  const m = obj.material && obj.material.name;
+  return INFO[m] ? m : null;
+};
+
+new GLTFLoader().load(MODELO, (gltf) => {
+  manati = gltf.scene;
+  manati.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    o.frustumCulled = false;                          // mallas con skin + morph
+    o.material = o.material.clone();
+    if (o.morphTargetInfluences && o.morphTargetInfluences.length) morphMeshes.push(o);
+    const k = clave(o);
+    if (k) { o.userData.clave = k; seleccionables.push(o); }
+    if (o.material.name === 'Piel') pielMats.push(o.material);
+  });
+  scene.add(manati);
+  mixer = new THREE.AnimationMixer(manati);
+  const nado = gltf.animations.find(a => /nadar/i.test(a.name));
+  if (nado) { accionNado = mixer.clipAction(nado); accionNado.play(); }
+  document.getElementById('cargando').remove();
+  construirLista();
+  // Parametros de URL: ?abrir=1&organo=Corazon&piel=40&pausa=1&vista=abierta
+  const q = new URLSearchParams(location.search);
+  if (q.has('abrir')) { aperturaObjetivo = apertura = parseFloat(q.get('abrir')) || 0; }
+  if (q.has('piel')) { const el = $('opacidad'); el.value = q.get('piel'); el.oninput({ target: el }); }
+  if (q.get('pausa') === '1' && accionNado) { accionNado.paused = true; $('btn-nadar').textContent = '▶ Nadar'; }
+  if (q.get('vista') === 'abierta') { camera.position.copy(VISTA_ABIERTA.pos); controls.target.copy(VISTA_ABIERTA.target); }
+  if (q.has('organo') && INFO[q.get('organo')]) seleccionar(q.get('organo'), q.get('enfocar') === '1');
+}, (e) => { if (e.total) document.getElementById('pct').textContent = Math.round(e.loaded / e.total * 100) + '%'; },
+   (err) => { document.getElementById('cargando').textContent = 'No se pudo cargar el modelo: ' + err.message; });
+
+// ---------- Interfaz ----------
+const $ = (id) => document.getElementById(id);
+const btnAbrir = $('btn-abrir'), slider = $('apertura');
+btnAbrir.onclick = () => {
+  aperturaObjetivo = aperturaObjetivo > 0.5 ? 0 : 1;
+  const v = aperturaObjetivo ? VISTA_ABIERTA : VISTA; volarA(v.pos, v.target);
+};
+slider.oninput = () => { aperturaObjetivo = apertura = slider.value / 100; };
+$('btn-nadar').onclick = (e) => {
+  if (!accionNado) return;
+  accionNado.paused = !accionNado.paused;
+  e.target.textContent = accionNado.paused ? '▶ Nadar' : '❚❚ Pausar nado';
+};
+$('opacidad').oninput = (e) => {
+  const v = e.target.value / 100;
+  pielMats.forEach(m => { m.transparent = v < 1; m.opacity = v; m.depthWrite = v >= 1; m.needsUpdate = true; });
+};
+$('btn-vista').onclick = () => { const v = aperturaObjetivo ? VISTA_ABIERTA : VISTA; volarA(v.pos, v.target); };
+
+function construirLista() {
+  const ul = $('lista');
+  ORGANOS_LISTA.forEach(k => {
+    const li = document.createElement('li');
+    li.innerHTML = `<i style="background:${INFO[k][2]}"></i>${INFO[k][0]}`;
+    li.onclick = () => seleccionar(k, true);
+    li.dataset.k = k; ul.appendChild(li);
+  });
+}
+
+let seleccion = null, hover = null;
+function resaltar(k, on, color = 0x553311) {
+  seleccionables.filter(o => o.userData.clave === k).forEach(o => {
+    if (!o.material.emissive) return;
+    o.material.emissive.setHex(on ? color : 0x000000);
+    o.material.emissiveIntensity = on ? 1 : 0;
+  });
+}
+function seleccionar(k, enfocar) {
+  if (seleccion) resaltar(seleccion, false);
+  seleccion = k; resaltar(k, true, 0x6a4a12);
+  document.querySelectorAll('#lista li').forEach(li => li.classList.toggle('activo', li.dataset.k === k));
+  $('ficha-titulo').textContent = INFO[k][0]; $('ficha-texto').textContent = INFO[k][1];
+  $('ficha').classList.add('visible');
+  const interno = !['Piel', 'Ojo', 'Unas'].includes(k);
+  if (interno && aperturaObjetivo < 1) { aperturaObjetivo = 1; if (!enfocar) volarA(VISTA_ABIERTA.pos, VISTA_ABIERTA.target); }
+  if (enfocar) {
+    const objs = seleccionables.filter(o => o.userData.clave === k);
+    if (objs.length) {
+      const box = new THREE.Box3(); objs.forEach(o => { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); });
+      const c = box.getCenter(new THREE.Vector3());
+      const dir = camera.position.clone().sub(controls.target).normalize();
+      volarA(c.clone().add(dir.multiplyScalar(interno ? 2.6 : 4.2)).setY(Math.max(c.y + 1.4, 0.8)), c);
+    }
+  }
+}
+
+// Vuelo de cámara suave
+let vuelo = null;
+function volarA(pos, target) { vuelo = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), t: 0 }; }
+
+// Raycast (hover y clic)
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const etiqueta = $('etiqueta');
+function pick(e) {
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(seleccionables, false).find(h => h.object.visible && h.object.material.opacity > 0.3);
+  return hit ? hit.object.userData.clave : null;
+}
+renderer.domElement.addEventListener('pointermove', (e) => {
+  const k = pick(e);
+  if (k !== hover) { if (hover && hover !== seleccion) resaltar(hover, false); hover = k; if (k && k !== seleccion) resaltar(k, true, 0x2a2a2a); }
+  renderer.domElement.style.cursor = k ? 'pointer' : 'grab';
+  if (k) { etiqueta.style.display = 'block'; etiqueta.textContent = INFO[k][0]; etiqueta.style.left = e.clientX + 'px'; etiqueta.style.top = e.clientY + 'px'; }
+  else etiqueta.style.display = 'none';
+});
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const k = pick(e);
+  if (k) seleccionar(k, false);
+  else { if (seleccion) resaltar(seleccion, false); seleccion = null; $('ficha').classList.remove('visible');
+         document.querySelectorAll('#lista li').forEach(li => li.classList.remove('activo')); }
+});
+
+// La apertura usa 3 morph targets encadenados (Abrir_1..3) para que el giro
+// de cada mitad sea rígido, sin deformarse a mitad de camino.
+function pesosApertura(t) {
+  const n = 3, w = [0, 0, 0]; t = Math.min(Math.max(t, 0), 1);
+  if (t >= 1) { w[2] = 1; return w; }
+  const x = t * n, i = Math.floor(x), u = x - i;
+  if (i === 0) w[0] = u; else { w[i - 1] = 1 - u; w[i] = u; }
+  return w;
+}
+function aplicarApertura(t) {
+  const w = pesosApertura(t);
+  morphMeshes.forEach(m => {
+    const d = m.morphTargetDictionary || {};
+    ['Abrir_1', 'Abrir_2', 'Abrir_3'].forEach((n, i) => {
+      const idx = n in d ? d[n] : i;
+      if (idx < m.morphTargetInfluences.length) m.morphTargetInfluences[idx] = w[i];
+    });
+  });
+}
+
+// ---------- Bucle ----------
+const reloj = new THREE.Clock();
+const ease = (t) => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(reloj.getDelta(), 0.05), t = reloj.elapsedTime;
+  if (mixer) mixer.update(dt);
+  // apertura animada (morph target "Abrir")
+  const vel = 0.7;
+  if (Math.abs(aperturaObjetivo - apertura) > 1e-3) apertura += Math.sign(aperturaObjetivo - apertura) * Math.min(vel * dt, Math.abs(aperturaObjetivo - apertura));
+  const w = ease(apertura);
+  aplicarApertura(w);
+  slider.value = Math.round(apertura * 100);
+  btnAbrir.textContent = aperturaObjetivo > 0.5 ? 'Cerrar el cuerpo' : 'Abrir el cuerpo';
+  // flotación suave
+  if (manati) manati.position.y = Math.sin(t * 0.6) * 0.04;
+  particulas.position.y = (t * 0.05) % 1; particulas.rotation.y = t * 0.01;
+  if (vuelo) {
+    vuelo.t = Math.min(vuelo.t + dt / 1.2, 1); const k = ease(vuelo.t);
+    camera.position.lerpVectors(vuelo.p0, vuelo.p1, k); controls.target.lerpVectors(vuelo.t0, vuelo.t1, k);
+    if (vuelo.t >= 1) vuelo = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+</body>
+</html>

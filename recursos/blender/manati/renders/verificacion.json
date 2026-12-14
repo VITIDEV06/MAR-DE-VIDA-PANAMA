@@ -1,0 +1,102 @@
+{
+  "stl": {
+    "vertices": 35002,
+    "caras": 53079,
+    "aristas_no_manifold": 0,
+    "aristas_borde": 0,
+    "vertices_no_manifold": 0,
+    "pares_autointerseccion": 0,
+    "volumen_m3": 0.7187,
+    "stl_reimportado": {
+      "triangulos": 70000,
+      "vertices": 35002,
+      "aristas_no_2_caras": 0,
+      "tamano_mm": [
+        315.1,
+        109.8,
+        92.3
+      ],
+      "bytes": 3500084
+    }
+  },
+  "glb": {
+    "tamano_MB": 13.15,
+    "nodos": 26,
+    "mallas": [
+      "Cerebro",
+      "Columna_vertebral",
+      "Corazon",
+      "Estomago",
+      "Higado",
+      "Intestino_delgado",
+      "Intestino_grueso",
+      "Manati_Piel",
+      "Pulmon_derecho",
+      "Pulmon_izquierdo",
+      "Rinon_derecho",
+      "Rinon_izquierdo",
+      "Traquea"
+    ],
+    "morph_targets": {
+      "Cerebro": 0,
+      "Columna_vertebral": 0,
+      "Corazon": 0,
+      "Estomago": 0,
+      "Higado": 0,
+      "Intestino_delgado": 0,
+      "Intestino_grueso": 0,
+      "Manati_Piel": 3,
+      "Pulmon_derecho": 0,
+      "Pulmon_izquierdo": 0,
+      "Rinon_derecho": 0,
+      "Rinon_izquierdo": 0,
+      "Traquea": 0
+    },
+    "skins": 1,
+    "animaciones": [
+      [
+        "Nadar",
+        36
+      ],
+      [
+        "Abrir",
+        1
+      ]
+    ],
+    "materiales": [
+      "Cerebro",
+      "Hueso",
+      "Corazon",
+      "Arterias",
+      "Venas",
+      "Estomago",
+      "Higado",
+      "Intestino_delgado",
+      "Intestino_grueso",
+      "Piel",
+      "Corte_musculo",
+      "Cavidad_corporal",
+      "Ojo",
+      "Unas",
+      "Costillas",
+      "Pulmones",
+      "Rinones",
+      "Traquea"
+    ],
+    "texturas": 3
+  },
+  "holgura_organos": {
+    "Pulmon_izquierdo": -0.0257,
+    "Pulmon_derecho": -0.0258,
+    "Corazon": -0.0286,
+    "Traquea": -0.038,
+    "Higado": -0.0339,
+    "Estomago": -0.0598,
+    "Intestino_delgado": -0.0159,
+    "Intestino_grueso": -0.0086,
+    "Rinon_izquierdo": -0.0694,
+    "Rinon_derecho": -0.0695,
+    "Cerebro": 0.0092,
+    "Columna_vertebral": 0.0012
+  }
+}

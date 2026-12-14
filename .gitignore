@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------- sistema operativo
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---------------------------------------------------------------- editores y herramientas locales
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*~
+
+# ---------------------------------------------------------------- Blender
+# copias de seguridad automáticas (.blend1, .blend2, ...)
+*.blend[0-9]
+*.blend[0-9][0-9]
+# archivos temporales de autoguardado y render
+*.blend@
+/tmp/
+
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---------------------------------------------------------------- Node (por si se agregan herramientas)
+node_modules/
+npm-debug.log*
+
+# ---------------------------------------------------------------- Office (archivos de bloqueo al tener abierto un .docx)
+~$*
+
+# ---------------------------------------------------------------- varios
+*.log
+.env
+.env.*

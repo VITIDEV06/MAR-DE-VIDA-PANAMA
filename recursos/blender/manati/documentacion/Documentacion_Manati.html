@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Documentación · Manatí antillano</title>
+<style>
+@page { size: A4; margin: 13mm 13mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', Arial, sans-serif; color: #1d2b30; font-size: 10.2pt; line-height: 1.38; margin: 0; }
+section { page-break-after: always; }
+section:last-child { page-break-after: auto; }
+h1 { font-size: 40pt; margin: 4mm 0 0; color: #0b4a5a; letter-spacing: .5px; }
+h2 { font-size: 18pt; color: #0b4a5a; margin: 0 0 3mm; border-bottom: 2px solid #f0b445; padding-bottom: 1.5mm; }
+h3 { font-size: 13pt; color: #0b4a5a; margin: 4mm 0 1.5mm; }
+h3::before { content: ''; display: inline-block; width: 3mm; height: 3mm; background: #f0b445; border-radius: 1mm; margin-right: 2mm; }
+p { margin: 0 0 2.5mm; text-align: justify; }
+.kicker { text-transform: uppercase; letter-spacing: 3px; color: #6a8a90; font-size: 9pt; margin-top: 6mm; }
+.sci { font-style: italic; font-size: 15pt; color: #4b6b72; margin-bottom: 5mm; }
+.hero img { width: 100%; border-radius: 3mm; }
+.grid { display: grid; gap: 3mm; margin: 2mm 0 3mm; }
+.c1 { grid-template-columns: 1fr; } .c2 { grid-template-columns: 1fr 1fr; } .c3 { grid-template-columns: 1fr 1fr 1fr; } .c4 { grid-template-columns: repeat(4, 1fr); }
+figure { margin: 0; break-inside: avoid; }
+figure img { width: 100%; display: block; border-radius: 2mm; border: 1px solid #d8e2e4; background: #f3f6f7; }
+.c1 img { max-height: 70mm; object-fit: cover; }
+figcaption { font-size: 8pt; color: #5b7378; margin-top: 1mm; text-align: center; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0; font-size: 9.5pt; }
+th, td { text-align: left; padding: 1.8mm 2.5mm; border-bottom: 1px solid #dfe7e9; vertical-align: top; }
+.facts th { width: 30mm; color: #0b4a5a; }
+.files th { background: #0b4a5a; color: #fff; }
+code { background: #eef3f4; padding: 0 1mm; border-radius: 1mm; font-size: 9pt; }
+.flow { margin: 0 0 3mm 5mm; padding: 0; } .flow li { margin-bottom: 1.2mm; }
+</style></head><body>
+<section class="cover">
+  <div class="kicker">Documentación técnica · Modelado 3D</div>
+  <h1>Manatí antillano</h1>
+  <div class="sci">Trichechus manatus</div>
+  <figure class="hero"><img src="jpg/manati_render.jpg"><figcaption>Render final de estudio (Cycles)</figcaption></figure>
+  <table class="facts">
+    <tr><th>Herramientas</th><td>Blender 5.2.2 LTS + Python (bpy, bmesh, numpy) · three.js 0.170</td></tr>
+    <tr><th>Método</th><td>100 % procedural: un solo script <code>modelar_manati.py</code> genera todo de forma reproducible</td></tr>
+    <tr><th>Tamaño</th><td>3,15 m de largo (adulto) · ~0,72 m³ de volumen</td></tr>
+    <tr><th>Entregables</th><td>manati.blend · manati.glb · manati.obj · manati.stl · manati_render.png · visor web</td></tr>
+    <tr><th>Extras</th><td>12 órganos internos · animación de nado · animación de apertura en dos mitades</td></tr>
+  </table>
+</section>
+<section>
+  <h2>Flujo de trabajo</h2>
+  <ol class="flow">
+    <li><b>Referencias</b>: foto del manatí y lámina anatómica.</li>
+    <li><b>Forma base con campos de distancia (SDF)</b>: perfiles del tronco y elipsoides unidos con <i>smooth-min</i>.</li>
+    <li><b>Malla</b>: extracción con <i>Surface Nets</i>, remallado en vóxeles, suavizado y esculpido procedural.</li>
+    <li><b>Textura</b>: piel procedural horneada a mapas de color, rugosidad y normales de 2048 px.</li>
+    <li><b>Corte sagital</b>: booleanas que generan dos mitades con la cavidad corporal.</li>
+    <li><b>Órganos</b>: 12 órganos modelados con SDF y curvas.</li>
+    <li><b>Rig y pesos</b>: 12 huesos con pesos calculados por distancia.</li>
+    <li><b>Animaciones</b>: «Nadar» (huesos) y «Abrir» (3 <i>morph targets</i>).</li>
+    <li><b>Render, exportación y verificación</b>: Cycles, GLB/OBJ/STL y comprobación de malla cerrada.</li>
+    <li><b>Visor web</b> interactivo en three.js.</li>
+  </ol>
+  <h3>1 · Referencias</h3>
+  <div class="grid c2"><figure class=""><img src="jpg/manati_3d.jpg"><figcaption>Referencia de forma y color</figcaption></figure><figure class=""><img src="jpg/organos_del_manati.jpg"><figcaption>Referencia anatómica de los órganos</figcaption></figure></div>
+</section>
+<section>
+  <h3>2 · Forma base con campos de distancia (SDF)</h3>
+  <p>Se calculó la forma completa en una rejilla 3D de 1 cm (≈4,9 millones de puntos con numpy). El tronco usa
+  14 secciones elípticas suavizadas. La cabeza (cráneo, almohadillas labiales y mentón), las aletas pectorales
+  (brazo, antebrazo y mano) y la cola en espátula son elipsoides unidos con <i>smooth-min</i>, que crea transiciones
+  orgánicas sin costuras. Un plano recorta el frente del hocico para formar el disco oral.</p>
+  <div class="grid c2"><figure class=""><img src="jpg/01_primitivas_sdf.jpg"><figcaption>Primitivas: anillos del tronco + elipsoides de cabeza, aletas y cola</figcaption></figure><figure class=""><img src="jpg/02_perfiles_tronco.jpg"><figcaption>Perfiles del tronco sobre la forma resultante</figcaption></figure></div>
+  <h3>3 · Malla limpia</h3>
+  <p>La superficie se extrajo con <i>Surface Nets</i> (algoritmo propio, vectorizado). Luego se remalló en vóxeles de 8 mm
+  para obtener una malla cerrada y uniforme, se suavizó y se esculpió por desplazamiento: ojos con párpados,
+  fosas nasales en semiluna, hendidura del labio, comisura de la boca, arrugas del cuello y pliegues en las aletas.</p>
+  <div class="grid c2"><figure class=""><img src="jpg/03_surface_nets_crudo.jpg"><figcaption>a) Surface Nets crudo</figcaption></figure><figure class=""><img src="jpg/04_remallado_voxel.jpg"><figcaption>b) Remallado en vóxeles + suavizado</figcaption></figure><figure class=""><img src="jpg/05b_sin_detalles.jpg"><figcaption>c) Antes del esculpido</figcaption></figure><figure class=""><img src="jpg/05_esculpido_detalles.jpg"><figcaption>d) Esculpido: ojos, fosas nasales, labios y arrugas</figcaption></figure></div>
+</section>
+<section>
+  <div class="grid c2"><figure class=""><img src="jpg/06_malla_final_alambre.jpg"><figcaption>Malla final decimada (~53 000 caras, sin agujeros)</figcaption></figure><figure class=""><img src="jpg/07_malla_final_superior.jpg"><figcaption>Vista superior: cola ancha, plana y redondeada</figcaption></figure></div>
+  <h3>4 · Textura de piel</h3>
+  <p>Se creó un material procedural con ruido de manchas, parches de algas verdosas en el dorso, vientre más claro,
+  moteado y puntos de vibrisas en el hocico. El relieve combina arrugas, poros y pliegues. La malla se desplegó
+  con <i>Smart UV Project</i> y el material se horneó en Cycles a texturas de 2048 px para que funcione en la web.</p>
+  <div class="grid c3"><figure class=""><img src="jpg/manati_color.jpg"><figcaption>Color base</figcaption></figure><figure class=""><img src="jpg/manati_normal.jpg"><figcaption>Normales (relieve)</figcaption></figure><figure class=""><img src="jpg/manati_rugosidad.jpg"><figcaption>Rugosidad</figcaption></figure></div>
+  <div class="grid c1"><figure class=""><img src="jpg/08_piel_texturizada.jpg"><figcaption>Textura aplicada al modelo</figcaption></figure></div>
+</section>
+<section>
+  <h3>5 · Corte sagital en dos mitades</h3>
+  <p>El cuerpo se cortó por el plano medio con booleanas exactas: intersección con una caja para cada lado y
+  resta de la cavidad corporal. La cavidad (celoma, canal vertebral y cráneo) se generó también con SDF.
+  Cada mitad lleva su superficie de corte muscular, el interior de la cavidad, 14 costillas, un ojo y las uñas.</p>
+  <div class="grid c2"><figure class=""><img src="jpg/11_mitades_corte.jpg"><figcaption>Mitades abiertas: corte muscular, cavidad y costillas</figcaption></figure><figure class=""><img src="jpg/abierto_lateral.jpg"><figcaption>Render de las mitades abiertas</figcaption></figure></div>
+  <h3>6 · Órganos internos</h3>
+  <p>Se modelaron basándose en la lámina: pulmones largos y aplanados sobre el dorso, corazón con aorta y tronco
+  pulmonar, tráquea con anillos, hígado lobulado, estómago con glándula cardíaca, intestino delgado y grueso
+  (con haustras), riñones lobulados, cerebro liso y columna con vértebras individuales. Un script comprueba
+  que todos queden dentro de la cavidad.</p>
+  <div class="grid c2"><figure class=""><img src="jpg/09_organos_lateral.jpg"><figcaption>Órganos: vista lateral</figcaption></figure><figure class=""><img src="jpg/10_organos_34.jpg"><figcaption>Órganos: vista 3/4</figcaption></figure></div>
+</section>
+<section>
+  <h3>7 · Rig y pesos</h3>
+  <p>El esqueleto de animación tiene una raíz, una columna de 7 huesos (cabeza, cuello, tórax, abdomen, lumbar y
+  cola 1-2) y 2 huesos por aleta. Los pesos se calcularon por distancia inversa a cada hueso, con un máximo de 4
+  influencias por vértice. Los órganos solo siguen a la columna.</p>
+  <div class="grid c2"><figure class=""><img src="jpg/12_rig_huesos.jpg"><figcaption>Huesos del rig (piel en rayos X)</figcaption></figure><figure class=""><img src="jpg/13_pesos_skin.jpg"><figcaption>Pesos: cada color es un hueso</figcaption></figure></div>
+  <h3>8 · Animación «Nadar»</h3>
+  <p>Ciclo de 72 cuadros (3 s) en bucle. Una onda vertical recorre el cuerpo hasta la cola, como en el nado real
+  del manatí. La cabeza cabecea, el cuerpo sube y baja y las aletas reman para estabilizarse.</p>
+  <div class="grid c4"><figure class=""><img src="jpg/14_nado_f01.jpg"><figcaption>Cuadro 1</figcaption></figure><figure class=""><img src="jpg/14_nado_f19.jpg"><figcaption>Cuadro 19</figcaption></figure><figure class=""><img src="jpg/14_nado_f37.jpg"><figcaption>Cuadro 37</figcaption></figure><figure class=""><img src="jpg/14_nado_f55.jpg"><figcaption>Cuadro 55</figcaption></figure></div>
+</section>
+<section>
+  <h3>9 · Animación «Abrir»</h3>
+  <p>Cada mitad gira 62° sobre el eje del vientre, como un libro que se abre, y se separa de los órganos.
+  Para que el giro no se deforme se usaron 3 <i>morph targets</i> encadenados (Abrir_1, Abrir_2 y Abrir_3), que también
+  funcionan mientras el manatí nada.</p>
+  <div class="grid c4"><figure class=""><img src="jpg/15_apertura_000.jpg"><figcaption>0 %</figcaption></figure><figure class=""><img src="jpg/15_apertura_033.jpg"><figcaption>33 %</figcaption></figure><figure class=""><img src="jpg/15_apertura_066.jpg"><figcaption>66 %</figcaption></figure><figure class=""><img src="jpg/15_apertura_100.jpg"><figcaption>100 %</figcaption></figure></div>
+  <h3>10 · Renders de estudio (Cycles)</h3>
+  <p>Estudio con fondo infinito (ciclorama) e iluminación de cuatro áreas: principal, relleno, contraluz y cenital.
+  Se usó AgX con contraste medio-alto y eliminación de ruido.</p>
+  <div class="grid c3"><figure class=""><img src="jpg/vista_lateral.jpg"><figcaption>Lateral</figcaption></figure><figure class=""><img src="jpg/vista_frontal.jpg"><figcaption>Frontal</figcaption></figure><figure class=""><img src="jpg/vista_superior.jpg"><figcaption>Superior</figcaption></figure><figure class=""><img src="jpg/vista_trasera.jpg"><figcaption>Trasera</figcaption></figure><figure class=""><img src="jpg/detalle_cabeza.jpg"><figcaption>Detalle de la cabeza</figcaption></figure><figure class=""><img src="jpg/nadando.jpg"><figcaption>Nadando</figcaption></figure></div>
+  <div class="grid c2"><figure class=""><img src="jpg/abierto_organos.jpg"><figcaption>Abierto: órganos</figcaption></figure><figure class=""><img src="jpg/abierto_superior.jpg"><figcaption>Abierto: vista superior</figcaption></figure></div>
+</section>
+<section>
+  <h3>11 · Exportación y verificación</h3>
+  <table class="files">
+    <tr><th>Archivo</th><th>Contenido</th><th>Tamaño</th></tr>
+    <tr><td>manati.blend</td><td>Escena editable: texturas empaquetadas, rig, animaciones y estudio</td><td>20.2 MB</td></tr>
+    <tr><td>manati.glb</td><td>Web/three.js: 13 mallas, 1 skin, animaciones Nadar, Abrir, 3 morph targets</td><td>13.1 MB</td></tr>
+    <tr><td>manati.obj / .mtl</td><td>Modelo completo con materiales y texturas</td><td>15.8 MB</td></tr>
+    <tr><td>manati.stl</td><td>Sólido para impresión 3D, escala 1:10 en mm (315 mm)</td><td>3.5 MB</td></tr>
+  </table>
+  <p><b>Comprobación de la malla de impresión:</b> 53079 caras · aristas no manifold: 0 ·
+  bordes abiertos: 0 · vértices no manifold: 0 ·
+  autointersecciones: 0 → <b>malla cerrada y válida</b>.</p>
+  <h3>12 · Visor web interactivo (three.js)</h3>
+  <p>Carga <code>manati.glb</code>, reproduce el nado y abre el cuerpo con un botón o un deslizador. Al hacer clic en un
+  órgano lo resalta y muestra su ficha educativa. También permite volver transparente la piel. Acepta parámetros
+  de URL (por ejemplo <code>?abrir=1&amp;organo=Corazon</code>) para enlazar vistas directas.</p>
+  <div class="grid c2"><figure class=""><img src="jpg/16_visor_cerrado.jpg"><figcaption>Visor: nadando</figcaption></figure><figure class=""><img src="jpg/17_visor_abierto.jpg"><figcaption>Visor: cuerpo abierto</figcaption></figure><figure class=""><img src="jpg/18_visor_corazon.jpg"><figcaption>Visor: ficha del corazón</figcaption></figure><figure class=""><img src="jpg/19_visor_piel_transparente.jpg"><figcaption>Visor: piel transparente</figcaption></figure></div>
+</section></body></html>

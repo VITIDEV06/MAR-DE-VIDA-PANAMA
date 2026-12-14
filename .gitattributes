@@ -1,0 +1,18 @@
+# Normaliza los finales de línea de los archivos de texto
+* text=auto
+
+# Archivos binarios: sin conversión de finales de línea ni diferencias de texto
+*.blend  binary
+*.glb    binary
+*.gltf   text
+*.obj    binary
+*.stl    binary
+*.mtl    text
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.webp   binary
+*.mp3    binary
+*.m4a    binary
+*.pdf    binary
+*.docx   binary
