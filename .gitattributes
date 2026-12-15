@@ -14,5 +14,6 @@
 *.webp   binary
 *.mp3    binary
 *.m4a    binary
+*.mp4    binary
 *.pdf    binary
 *.docx   binary

@@ -30,6 +30,12 @@
 </p>
 
 <p align="center">
+  <a href="https://mardevidapanama.monkavprints.com/"><img src="https://img.shields.io/badge/Ver_el_sitio-mardevidapanama.monkavprints.com-2FD4F4?style=for-the-badge&logoColor=white" alt="Ver el sitio"></a>
+  <a href="recursos/video/trailer-mar-de-vida-panama.mp4"><img src="https://img.shields.io/badge/Ver_el_tr%C3%A1iler-video-E34F26?style=for-the-badge" alt="Ver el tráiler"></a>
+  <a href="recursos/documentacion/Proyecto%20final%20-%20Documentacion%20Mar%20de%20Vida%20Panama.pdf"><img src="https://img.shields.io/badge/Documentaci%C3%B3n-PDF-062950?style=for-the-badge" alt="Documentación en PDF"></a>
+</p>
+
+<p align="center">
   <a href="#el-proyecto">El proyecto</a> ·
   <a href="#equipo">Equipo</a> ·
   <a href="#capturas">Capturas</a> ·
@@ -427,9 +433,10 @@ Mar de Vida Panamá/
 ├── recursos/                       material de trabajo (no se publica)
 │   ├── blender/<animal>/           archivos .blend originales
 │   │   └── manati/                 proyecto completo del manatí y su script
-│   ├── documentacion/<animal>/     informes del proceso de cada modelo
+│   ├── documentacion/              documentación del proyecto (PDF) e informes de cada modelo
 │   ├── diseno/                     banner, logo, storyboard y propuestas
 │   ├── fotos/                      fotos originales de las tarjetas
+│   ├── video/                      tráiler explicativo del proyecto
 │   └── readme/                     capturas de este documento
 ├── herramientas/                   scripts de exportación Blender → GLB
 ├── Dockerfile                      imagen de producción (nginx)
